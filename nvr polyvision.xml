@@ -1,0 +1,646 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<zabbix_export>
+  <version>7.0</version>
+  <templates>
+    <template>
+      <uuid>eacd29ab532a49919649aca7eae6a33a</uuid>
+      <template>PVNR TVT by external script</template>
+      <name>PVNR TVT by external script</name>
+      <description>Мониторинг Polyvision PVNR-95-32F2 (платформа TVT) через API-сервер.
+Требования: скрипты pvnr_status.py и pvnr_info.py в /usr/lib/zabbix/externalscripts, Timeout=30 в zabbix_server.conf.
+Макросы на хосте: {$PVNR_IP}, {$PVNR_USER}, {$PVNR_PASS}, {$MIN_ARCHIVE_DAYS}, {$EXPECTED_RECORDING}.</description>
+      <groups>
+        <group><name>NVR</name></group>
+      </groups>
+      <items>
+        <item>
+          <uuid>18359e64d186401390efcc669e0aebde</uuid>
+          <name>PVNR: статус каналов (JSON)</name>
+          <type>EXTERNAL</type>
+          <key>pvnr_status.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          <delay>1m</delay>
+          <history>1d</history>
+          <value_type>TEXT</value_type>
+          <description>Мастер-элемент: pvnr_status.py (каналы NVR).</description>
+        </item>
+        <item>
+          <uuid>fe5b8cb906834ed880daef70fe53295c</uuid>
+          <name>PVNR: каналов офлайн</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.offline.count</key>
+          <history>7d</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.offline</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_status.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>ebedf3ef28e14df7a4916d39d44f4f74</uuid>
+          <name>PVNR: всего каналов</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.channels.total</key>
+          <history>7d</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.total</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_status.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>6b1f0a2c3d474e9a8c259f0d7b21a4e1</uuid>
+          <name>PVNR: устройство, диски, запись (JSON)</name>
+          <type>EXTERNAL</type>
+          <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          <delay>15m</delay>
+          <history>1d</history>
+          <value_type>TEXT</value_type>
+          <description>Мастер-элемент: pvnr_info.py (модель, сеть, время, диски, архив, запись).</description>
+        </item>
+        <item>
+          <uuid>a1c3e5f70b2d4f698e413c5a7b9d1f02</uuid>
+          <name>PVNR: модель</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.device.model</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.device.model</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>b2d4f6a81c3e4a709d524d6b8c0e2a13</uuid>
+          <name>PVNR: OEM-модель</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.device.oem</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.device.oem_model</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>c3e5a7b92d4f4b818e635e7c9d1f3b24</uuid>
+          <name>PVNR: версия прошивки</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.device.firmware</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.device.firmware</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>d4f6b8c03e5a4c929f746f8d0e2a4c35</uuid>
+          <name>PVNR: версия железа</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.device.hardware</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.device.hardware</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>e5a7c9d14f6b4da38a857a9e1f3b5d46</uuid>
+          <name>PVNR: версия API</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.device.api_version</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.device.api_version</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>f6b8d0e25a7c4eb49b968baf2a4c6e57</uuid>
+          <name>PVNR: IP-адрес</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.ip</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.ip</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>a7c9e1f36b8d4fc58ca79cb03b5d7f68</uuid>
+          <name>PVNR: маска сети</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.mask</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.mask</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>b8d0f2a47c9e4ad69db80dc14c6e8a79</uuid>
+          <name>PVNR: шлюз</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.gateway</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.gateway</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>c9e1a3b58d0f4be78ec91ed25d7f9b8a</uuid>
+          <name>PVNR: MAC-адрес</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.mac</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.mac</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>d0f2b4c69e1a4cf89fda2fe36e80ac9b</uuid>
+          <name>PVNR: DNS 1</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.dns1</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.dns1</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>e1a3c5d70f2b4da98aeb3af47f91bdac</uuid>
+          <name>PVNR: DNS 2</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.dns2</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.dns2</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>f2b4d6e81a3c4eba9bfc4ba58a02cebd</uuid>
+          <name>PVNR: DHCP включён</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.net.dhcp</key>
+          <history>30d</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.net.dhcp</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>a3c5e7f92b4d4fcb8c0d5cb69b13dfce</uuid>
+          <name>PVNR: часовой пояс</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.time.timezone</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.time.timezone</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>b4d6f8a03c5e4adc9d1e6dc7ac24efaf</uuid>
+          <name>PVNR: NTP-сервер</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.time.ntp</key>
+          <history>30d</history>
+          <value_type>CHAR</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.time.ntp_server</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>c5e7a9b14d6f4bed8e2f7ed8bd35faf0</uuid>
+          <name>PVNR: дисков обнаружено</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.disk.count</key>
+          <history>7d</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.disk_count</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>d6f8bac05e7a4bce9f308fe9ce46ab01</uuid>
+          <name>PVNR: каналов пишут запись</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.rec.recording</key>
+          <history>7d</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.rec.recording</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>e7a9cbd16f8b4cdf8a419afadf57bc12</uuid>
+          <name>PVNR: каналы с abnormal-записью</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.rec.abnormal</key>
+          <history>7d</history>
+          <value_type>TEXT</value_type>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.rec.abnormal</parameter></parameters>
+              <error_handler>DISCARD_VALUE</error_handler>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+        </item>
+        <item>
+          <uuid>70c64575111d47a9a93e6b0df8ed380f</uuid>
+          <name>PVNR: ICMP-пинг</name>
+          <type>SIMPLE</type>
+          <key>icmpping[{$PVNR_IP}]</key>
+          <delay>1m</delay>
+          <history>1w</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+        </item>
+        <item>
+          <uuid>f2f4276052c745afb5074d8a5e4af786</uuid>
+          <name>PVNR: веб-интерфейс (80)</name>
+          <type>SIMPLE</type>
+          <key>net.tcp.service[http,{$PVNR_IP},80]</key>
+          <delay>1m</delay>
+          <history>1w</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+        </item>
+        <item>
+          <uuid>f7593856f44541fd99c0e776eba378f1</uuid>
+          <name>PVNR: RTSP-сервис (554)</name>
+          <type>SIMPLE</type>
+          <key>net.tcp.service[tcp,{$PVNR_IP},554]</key>
+          <delay>1m</delay>
+          <history>1w</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+        </item>
+        <item>
+          <uuid>72f26a35b02848bba53f6e0b30c2a734</uuid>
+          <name>PVNR: API-сервер (6036)</name>
+          <type>SIMPLE</type>
+          <key>net.tcp.service[tcp,{$PVNR_IP},6036]</key>
+          <delay>1m</delay>
+          <history>1w</history>
+          <trends>90d</trends>
+          <value_type>UNSIGNED</value_type>
+        </item>
+      </items>
+      <discovery_rules>
+        <discovery_rule>
+          <uuid>77d23c7606f94d2181d10ea6d0d05543</uuid>
+          <name>Обнаружение каналов</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.channels.discovery</key>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.channels</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_status.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+          <lld_macro_paths>
+            <lld_macro_path>
+              <lld_macro>{#NUM}</lld_macro>
+              <path>$.num</path>
+            </lld_macro_path>
+            <lld_macro_path>
+              <lld_macro>{#NAME}</lld_macro>
+              <path>$.name</path>
+            </lld_macro_path>
+            <lld_macro_path>
+              <lld_macro>{#IP}</lld_macro>
+              <path>$.ip</path>
+            </lld_macro_path>
+          </lld_macro_paths>
+          <item_prototypes>
+            <item_prototype>
+              <uuid>b97d8f3015734dac8f1dec1ec932315a</uuid>
+              <name>Канал {#NUM} ({#NAME}, {#IP}): online</name>
+              <type>DEPENDENT</type>
+              <key>pvnr.channel.online[{#NUM}]</key>
+              <history>7d</history>
+              <trends>90d</trends>
+              <value_type>UNSIGNED</value_type>
+              <preprocessing>
+                <step>
+                  <type>JSONPATH</type>
+                  <parameters><parameter>$.channels[?(@.num=={#NUM})].online.first()</parameter></parameters>
+                </step>
+              </preprocessing>
+              <master_item>
+                <key>pvnr_status.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+              </master_item>
+            </item_prototype>
+          </item_prototypes>
+          <trigger_prototypes>
+            <trigger_prototype>
+              <uuid>d3f9e3605f1b4aadac7c4a7d5462fb6e</uuid>
+              <expression>max(/PVNR TVT by external script/pvnr.channel.online[{#NUM}],3m)=0</expression>
+              <name>Камера {#NAME} ({#IP}) офлайн — канал {#NUM}</name>
+              <priority>HIGH</priority>
+              <description>Камера не отвечает NVR более 3 минут: питание, кабель, PoE-порт, IP.</description>
+            </trigger_prototype>
+          </trigger_prototypes>
+        </discovery_rule>
+        <discovery_rule>
+          <uuid>f8bdace27a9c4de09b520bfbef68cd23</uuid>
+          <name>Обнаружение дисков</name>
+          <type>DEPENDENT</type>
+          <key>pvnr.disks.discovery</key>
+          <preprocessing>
+            <step>
+              <type>JSONPATH</type>
+              <parameters><parameter>$.disks</parameter></parameters>
+            </step>
+          </preprocessing>
+          <master_item>
+            <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+          </master_item>
+          <lld_macro_paths>
+            <lld_macro_path>
+              <lld_macro>{#SLOT}</lld_macro>
+              <path>$.slot</path>
+            </lld_macro_path>
+            <lld_macro_path>
+              <lld_macro>{#MODEL}</lld_macro>
+              <path>$.model</path>
+            </lld_macro_path>
+            <lld_macro_path>
+              <lld_macro>{#SERIAL}</lld_macro>
+              <path>$.serial</path>
+            </lld_macro_path>
+            <lld_macro_path>
+              <lld_macro>{#START}</lld_macro>
+              <path>$.rec_start</path>
+            </lld_macro_path>
+            <lld_macro_path>
+              <lld_macro>{#END}</lld_macro>
+              <path>$.rec_end</path>
+            </lld_macro_path>
+          </lld_macro_paths>
+          <item_prototypes>
+            <item_prototype>
+              <uuid>a9cebfd38bad4ef18c631c0cfa79de34</uuid>
+              <name>Диск слот {#SLOT} ({#MODEL}, {#SERIAL}): ёмкость, ГБ</name>
+              <type>DEPENDENT</type>
+              <key>pvnr.disk.size[{#SLOT}]</key>
+              <history>7d</history>
+              <trends>90d</trends>
+              <value_type>UNSIGNED</value_type>
+              <units>GB</units>
+              <preprocessing>
+                <step>
+                  <type>JSONPATH</type>
+                  <parameters><parameter>$.disks[?(@.slot=='{#SLOT}')].size_gb.first()</parameter></parameters>
+                </step>
+              </preprocessing>
+              <master_item>
+                <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+              </master_item>
+            </item_prototype>
+            <item_prototype>
+              <uuid>badc0ff19cbe4fa29d742d1d0b8aef45</uuid>
+              <name>Диск слот {#SLOT} ({#MODEL}): глубина архива, дней</name>
+              <type>DEPENDENT</type>
+              <key>pvnr.disk.archive_days[{#SLOT}]</key>
+              <history>30d</history>
+              <trends>180d</trends>
+              <value_type>UNSIGNED</value_type>
+              <units>d</units>
+              <preprocessing>
+                <step>
+                  <type>JSONPATH</type>
+                  <parameters><parameter>$.disks[?(@.slot=='{#SLOT}')].archive_days.first()</parameter></parameters>
+                  <error_handler>DISCARD_VALUE</error_handler>
+                </step>
+              </preprocessing>
+              <master_item>
+                <key>pvnr_info.py[{$PVNR_IP},{$PVNR_USER},{$PVNR_PASS}]</key>
+              </master_item>
+            </item_prototype>
+          </item_prototypes>
+          <trigger_prototypes>
+            <trigger_prototype>
+              <uuid>dcefeb131eda4bc49f964f3f2dacab67</uuid>
+              <expression>last(/PVNR TVT by external script/pvnr.disk.archive_days[{#SLOT}])&lt;{$MIN_ARCHIVE_DAYS}</expression>
+              <name>Диск {#SLOT}: глубина архива меньше {$MIN_ARCHIVE_DAYS} дней</name>
+              <priority>AVERAGE</priority>
+              <description>Записей на диске меньше порога: остановка записи, циклическая перезапись или проблемы диска.</description>
+            </trigger_prototype>
+            <trigger_prototype>
+              <uuid>edfafc242feb4cd58a075a4a3ebdbc78</uuid>
+              <expression>change(/PVNR TVT by external script/pvnr.disk.archive_days[{#SLOT}])&lt;0</expression>
+              <name>Диск {#SLOT}: глубина архива сократилась (потеря данных?)</name>
+              <priority>HIGH</priority>
+              <description>Глубина архива уменьшилась за час: диск отформатирован, изъят или циклическая запись стёрла старые данные.</description>
+            </trigger_prototype>
+          </trigger_prototypes>
+        </discovery_rule>
+      </discovery_rules>
+      <macros>
+        <macro>
+          <macro>{$PVNR_IP}</macro>
+          <description>IP-адрес регистратора, задаётся на хосте</description>
+        </macro>
+        <macro>
+          <macro>{$PVNR_USER}</macro>
+          <value>admin</value>
+        </macro>
+        <macro>
+          <macro>{$PVNR_PASS}</macro>
+          <description>Пароль администратора NVR, задаётся на хосте</description>
+        </macro>
+        <macro>
+          <macro>{$MIN_ARCHIVE_DAYS}</macro>
+          <value>7</value>
+          <description>Минимальная глубина архива, дней</description>
+        </macro>
+        <macro>
+          <macro>{$EXPECTED_RECORDING}</macro>
+          <value>16</value>
+          <description>Ожидаемое число пишущих каналов</description>
+        </macro>
+      </macros>
+    </template>
+  </templates>
+  <triggers>
+    <trigger>
+      <uuid>2e1960c1106a4e7589241d2a5c5ce0d3</uuid>
+      <expression>max(/PVNR TVT by external script/pvnr.offline.count,5m)&gt;=1</expression>
+      <name>PVNR: есть офлайн-камеры</name>
+      <priority>WARNING</priority>
+      <description>Сводный триггер: хотя бы одна камера офлайн (детали — в канальных триггерах).</description>
+    </trigger>
+    <trigger>
+      <uuid>7ae59eedb85d4354ad873e920deb71f4</uuid>
+      <expression>last(/PVNR TVT by external script/net.tcp.service[http,{$PVNR_IP},80])=0</expression>
+      <name>PVNR: веб-интерфейс недоступен (порт 80)</name>
+      <priority>HIGH</priority>
+    </trigger>
+    <trigger>
+      <uuid>0b3973ca54fe491588c290ec7ef73704</uuid>
+      <expression>last(/PVNR TVT by external script/net.tcp.service[tcp,{$PVNR_IP},554])=0</expression>
+      <name>PVNR: RTSP-сервис недоступен (порт 554)</name>
+      <priority>HIGH</priority>
+    </trigger>
+    <trigger>
+      <uuid>602cba6809f34064841a2d58d9a89068</uuid>
+      <expression>last(/PVNR TVT by external script/net.tcp.service[tcp,{$PVNR_IP},6036])=0</expression>
+      <name>PVNR: API-сервер недоступен (порт 6036)</name>
+      <priority>HIGH</priority>
+    </trigger>
+    <trigger>
+      <uuid>c38af8dfbe164cb1a0ff38f3789a4936</uuid>
+      <expression>max(/PVNR TVT by external script/icmpping[{$PVNR_IP}],#3)=0</expression>
+      <name>PVNR: регистратор недоступен (нет ICMP-ответов)</name>
+      <priority>HIGH</priority>
+    </trigger>
+    <trigger>
+      <uuid>fabbccdd3afc4de69b186b5b4fcecd89</uuid>
+      <expression>last(/PVNR TVT by external script/pvnr.disk.count)=0</expression>
+      <name>PVNR: диски не обнаружены</name>
+      <priority>HIGH</priority>
+      <description>Регистратор не видит ни одного диска — запись не ведётся.</description>
+    </trigger>
+    <trigger>
+      <uuid>abbccdde4b0d4ef78c297c6c5adfae9a</uuid>
+      <expression>last(/PVNR TVT by external script/pvnr.rec.recording)&lt;{$EXPECTED_RECORDING}</expression>
+      <name>PVNR: пишущих каналов меньше ожидаемого ({$EXPECTED_RECORDING})</name>
+      <priority>AVERAGE</priority>
+      <dependencies>
+        <dependency>
+          <name>PVNR: есть офлайн-камеры</name>
+          <expression>max(/PVNR TVT by external script/pvnr.offline.count,5m)&gt;=1</expression>
+        </dependency>
+      </dependencies>
+      <description>Запись ведётся не на всех каналах; зависит от офлайн-камер, чтобы не тревожить дважды.</description>
+    </trigger>
+    <trigger>
+      <uuid>bccddeef5c1e4fa89d3a8d7d6be0bfab</uuid>
+      <expression>last(/PVNR TVT by external script/pvnr.rec.abnormal)&lt;&gt;"[]"</expression>
+      <name>PVNR: abnormal-запись по каналам</name>
+      <priority>WARNING</priority>
+      <description>Статус записи abnormal — проверьте канал(ы).</description>
+    </trigger>
+  </triggers>
+</zabbix_export>
